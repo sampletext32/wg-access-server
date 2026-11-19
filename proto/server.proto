@@ -66,6 +66,15 @@ message InfoRes {
   string user_provider = 27;
   // the configured look of the web UI, unset for the default one
   Branding branding = 28;
+  // the client half of the AmneziaWG profile. Absent when the server speaks
+  // plain WireGuard; then a configuration file has no AmneziaWG lines at all.
+  // None of it is secret - every client receives it - and the server's header
+  // protection key is deliberately not part of it.
+  //
+  // 28 is Branding, added upstream while this fork was apart: the fields of
+  // this fork take the numbers after it, because a number is what the wire
+  // carries, and one that is taken twice is read as the other field's type.
+  AmneziaClientConfig amnezia = 29;
 }
 
 message Branding {
@@ -74,4 +83,32 @@ message Branding {
   string secondary_color = 2;
   // path on this server, empty without a logo
   string logo_url = 3;
+}
+
+// AmneziaClientConfig is what a client needs to talk to an AmneziaWG server:
+// S1-S4 and H1-H4 have to match the server's own values, the rest only shapes
+// the client's packets.
+message AmneziaClientConfig {
+  uint32 jc = 1;
+  uint32 jmin = 2;
+  uint32 jmax = 3;
+  uint32 s1 = 4;
+  uint32 s2 = 5;
+  uint32 s3 = 6;
+  uint32 s4 = 7;
+  string h1 = 8;
+  string h2 = 9;
+  string h3 = 10;
+  string h4 = 11;
+  string i1 = 12;
+  string i2 = 13;
+  string i3 = 14;
+  string i4 = 15;
+  string i5 = 16;
+  string content_padding_addition = 17;
+  string rekey_after_time = 18;
+  string rekey_timeout = 19;
+  string reject_after_time = 20;
+  string keepalive_timeout = 21;
+  string max_handshake_attempts = 22;
 }

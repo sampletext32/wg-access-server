@@ -103,7 +103,16 @@ type InfoRes struct {
 	// "simple" or the name of an OIDC provider
 	UserProvider string `protobuf:"bytes,27,opt,name=user_provider,json=userProvider,proto3" json:"user_provider,omitempty"`
 	// the configured look of the web UI, unset for the default one
-	Branding      *Branding `protobuf:"bytes,28,opt,name=branding,proto3" json:"branding,omitempty"`
+	Branding *Branding `protobuf:"bytes,28,opt,name=branding,proto3" json:"branding,omitempty"`
+	// the client half of the AmneziaWG profile. Absent when the server speaks
+	// plain WireGuard; then a configuration file has no AmneziaWG lines at all.
+	// None of it is secret - every client receives it - and the server's header
+	// protection key is deliberately not part of it.
+	//
+	// 28 is Branding, added upstream while this fork was apart: the fields of
+	// this fork take the numbers after it, because a number is what the wire
+	// carries, and one that is taken twice is read as the other field's type.
+	Amnezia       *AmneziaClientConfig `protobuf:"bytes,29,opt,name=amnezia,proto3" json:"amnezia,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -327,6 +336,13 @@ func (x *InfoRes) GetBranding() *Branding {
 	return nil
 }
 
+func (x *InfoRes) GetAmnezia() *AmneziaClientConfig {
+	if x != nil {
+		return x.Amnezia
+	}
+	return nil
+}
+
 type Branding struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "#rrggbb", both or none of the two
@@ -389,12 +405,228 @@ func (x *Branding) GetLogoUrl() string {
 	return ""
 }
 
+// AmneziaClientConfig is what a client needs to talk to an AmneziaWG server:
+// S1-S4 and H1-H4 have to match the server's own values, the rest only shapes
+// the client's packets.
+type AmneziaClientConfig struct {
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	Jc                     uint32                 `protobuf:"varint,1,opt,name=jc,proto3" json:"jc,omitempty"`
+	Jmin                   uint32                 `protobuf:"varint,2,opt,name=jmin,proto3" json:"jmin,omitempty"`
+	Jmax                   uint32                 `protobuf:"varint,3,opt,name=jmax,proto3" json:"jmax,omitempty"`
+	S1                     uint32                 `protobuf:"varint,4,opt,name=s1,proto3" json:"s1,omitempty"`
+	S2                     uint32                 `protobuf:"varint,5,opt,name=s2,proto3" json:"s2,omitempty"`
+	S3                     uint32                 `protobuf:"varint,6,opt,name=s3,proto3" json:"s3,omitempty"`
+	S4                     uint32                 `protobuf:"varint,7,opt,name=s4,proto3" json:"s4,omitempty"`
+	H1                     string                 `protobuf:"bytes,8,opt,name=h1,proto3" json:"h1,omitempty"`
+	H2                     string                 `protobuf:"bytes,9,opt,name=h2,proto3" json:"h2,omitempty"`
+	H3                     string                 `protobuf:"bytes,10,opt,name=h3,proto3" json:"h3,omitempty"`
+	H4                     string                 `protobuf:"bytes,11,opt,name=h4,proto3" json:"h4,omitempty"`
+	I1                     string                 `protobuf:"bytes,12,opt,name=i1,proto3" json:"i1,omitempty"`
+	I2                     string                 `protobuf:"bytes,13,opt,name=i2,proto3" json:"i2,omitempty"`
+	I3                     string                 `protobuf:"bytes,14,opt,name=i3,proto3" json:"i3,omitempty"`
+	I4                     string                 `protobuf:"bytes,15,opt,name=i4,proto3" json:"i4,omitempty"`
+	I5                     string                 `protobuf:"bytes,16,opt,name=i5,proto3" json:"i5,omitempty"`
+	ContentPaddingAddition string                 `protobuf:"bytes,17,opt,name=content_padding_addition,json=contentPaddingAddition,proto3" json:"content_padding_addition,omitempty"`
+	RekeyAfterTime         string                 `protobuf:"bytes,18,opt,name=rekey_after_time,json=rekeyAfterTime,proto3" json:"rekey_after_time,omitempty"`
+	RekeyTimeout           string                 `protobuf:"bytes,19,opt,name=rekey_timeout,json=rekeyTimeout,proto3" json:"rekey_timeout,omitempty"`
+	RejectAfterTime        string                 `protobuf:"bytes,20,opt,name=reject_after_time,json=rejectAfterTime,proto3" json:"reject_after_time,omitempty"`
+	KeepaliveTimeout       string                 `protobuf:"bytes,21,opt,name=keepalive_timeout,json=keepaliveTimeout,proto3" json:"keepalive_timeout,omitempty"`
+	MaxHandshakeAttempts   string                 `protobuf:"bytes,22,opt,name=max_handshake_attempts,json=maxHandshakeAttempts,proto3" json:"max_handshake_attempts,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *AmneziaClientConfig) Reset() {
+	*x = AmneziaClientConfig{}
+	mi := &file_server_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AmneziaClientConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AmneziaClientConfig) ProtoMessage() {}
+
+func (x *AmneziaClientConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_server_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AmneziaClientConfig.ProtoReflect.Descriptor instead.
+func (*AmneziaClientConfig) Descriptor() ([]byte, []int) {
+	return file_server_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *AmneziaClientConfig) GetJc() uint32 {
+	if x != nil {
+		return x.Jc
+	}
+	return 0
+}
+
+func (x *AmneziaClientConfig) GetJmin() uint32 {
+	if x != nil {
+		return x.Jmin
+	}
+	return 0
+}
+
+func (x *AmneziaClientConfig) GetJmax() uint32 {
+	if x != nil {
+		return x.Jmax
+	}
+	return 0
+}
+
+func (x *AmneziaClientConfig) GetS1() uint32 {
+	if x != nil {
+		return x.S1
+	}
+	return 0
+}
+
+func (x *AmneziaClientConfig) GetS2() uint32 {
+	if x != nil {
+		return x.S2
+	}
+	return 0
+}
+
+func (x *AmneziaClientConfig) GetS3() uint32 {
+	if x != nil {
+		return x.S3
+	}
+	return 0
+}
+
+func (x *AmneziaClientConfig) GetS4() uint32 {
+	if x != nil {
+		return x.S4
+	}
+	return 0
+}
+
+func (x *AmneziaClientConfig) GetH1() string {
+	if x != nil {
+		return x.H1
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetH2() string {
+	if x != nil {
+		return x.H2
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetH3() string {
+	if x != nil {
+		return x.H3
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetH4() string {
+	if x != nil {
+		return x.H4
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetI1() string {
+	if x != nil {
+		return x.I1
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetI2() string {
+	if x != nil {
+		return x.I2
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetI3() string {
+	if x != nil {
+		return x.I3
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetI4() string {
+	if x != nil {
+		return x.I4
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetI5() string {
+	if x != nil {
+		return x.I5
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetContentPaddingAddition() string {
+	if x != nil {
+		return x.ContentPaddingAddition
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetRekeyAfterTime() string {
+	if x != nil {
+		return x.RekeyAfterTime
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetRekeyTimeout() string {
+	if x != nil {
+		return x.RekeyTimeout
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetRejectAfterTime() string {
+	if x != nil {
+		return x.RejectAfterTime
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetKeepaliveTimeout() string {
+	if x != nil {
+		return x.KeepaliveTimeout
+	}
+	return ""
+}
+
+func (x *AmneziaClientConfig) GetMaxHandshakeAttempts() string {
+	if x != nil {
+		return x.MaxHandshakeAttempts
+	}
+	return ""
+}
+
 var File_server_proto protoreflect.FileDescriptor
 
 const file_server_proto_rawDesc = "" +
 	"\n" +
 	"\fserver.proto\x12\x05proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x0fbuildinfo.proto\"\t\n" +
-	"\aInfoReq\"\xf0\t\n" +
+	"\aInfoReq\"\xa6\n" +
+	"\n" +
 	"\aInfoRes\x12\x1d\n" +
 	"\n" +
 	"public_key\x18\x01 \x01(\tR\tpublicKey\x120\n" +
@@ -428,11 +660,36 @@ const file_server_proto_rawDesc = "" +
 	"\x16api_token_max_lifetime\x18\x19 \x01(\v2\x19.google.protobuf.DurationR\x13apiTokenMaxLifetime\x12*\n" +
 	"\x11user_display_name\x18\x1a \x01(\tR\x0fuserDisplayName\x12#\n" +
 	"\ruser_provider\x18\x1b \x01(\tR\fuserProvider\x12+\n" +
-	"\bbranding\x18\x1c \x01(\v2\x0f.proto.BrandingR\bbrandingJ\x04\b\x04\x10\x05R\vhost_vpn_ip\"s\n" +
+	"\bbranding\x18\x1c \x01(\v2\x0f.proto.BrandingR\bbranding\x124\n" +
+	"\aamnezia\x18\x1d \x01(\v2\x1a.proto.AmneziaClientConfigR\aamneziaJ\x04\b\x04\x10\x05R\vhost_vpn_ip\"s\n" +
 	"\bBranding\x12#\n" +
 	"\rprimary_color\x18\x01 \x01(\tR\fprimaryColor\x12'\n" +
 	"\x0fsecondary_color\x18\x02 \x01(\tR\x0esecondaryColor\x12\x19\n" +
-	"\blogo_url\x18\x03 \x01(\tR\alogoUrl22\n" +
+	"\blogo_url\x18\x03 \x01(\tR\alogoUrl\"\xb5\x04\n" +
+	"\x13AmneziaClientConfig\x12\x0e\n" +
+	"\x02jc\x18\x01 \x01(\rR\x02jc\x12\x12\n" +
+	"\x04jmin\x18\x02 \x01(\rR\x04jmin\x12\x12\n" +
+	"\x04jmax\x18\x03 \x01(\rR\x04jmax\x12\x0e\n" +
+	"\x02s1\x18\x04 \x01(\rR\x02s1\x12\x0e\n" +
+	"\x02s2\x18\x05 \x01(\rR\x02s2\x12\x0e\n" +
+	"\x02s3\x18\x06 \x01(\rR\x02s3\x12\x0e\n" +
+	"\x02s4\x18\a \x01(\rR\x02s4\x12\x0e\n" +
+	"\x02h1\x18\b \x01(\tR\x02h1\x12\x0e\n" +
+	"\x02h2\x18\t \x01(\tR\x02h2\x12\x0e\n" +
+	"\x02h3\x18\n" +
+	" \x01(\tR\x02h3\x12\x0e\n" +
+	"\x02h4\x18\v \x01(\tR\x02h4\x12\x0e\n" +
+	"\x02i1\x18\f \x01(\tR\x02i1\x12\x0e\n" +
+	"\x02i2\x18\r \x01(\tR\x02i2\x12\x0e\n" +
+	"\x02i3\x18\x0e \x01(\tR\x02i3\x12\x0e\n" +
+	"\x02i4\x18\x0f \x01(\tR\x02i4\x12\x0e\n" +
+	"\x02i5\x18\x10 \x01(\tR\x02i5\x128\n" +
+	"\x18content_padding_addition\x18\x11 \x01(\tR\x16contentPaddingAddition\x12(\n" +
+	"\x10rekey_after_time\x18\x12 \x01(\tR\x0erekeyAfterTime\x12#\n" +
+	"\rrekey_timeout\x18\x13 \x01(\tR\frekeyTimeout\x12*\n" +
+	"\x11reject_after_time\x18\x14 \x01(\tR\x0frejectAfterTime\x12+\n" +
+	"\x11keepalive_timeout\x18\x15 \x01(\tR\x10keepaliveTimeout\x124\n" +
+	"\x16max_handshake_attempts\x18\x16 \x01(\tR\x14maxHandshakeAttempts22\n" +
 	"\x06Server\x12(\n" +
 	"\x04Info\x12\x0e.proto.InfoReq\x1a\x0e.proto.InfoRes\"\x00B5Z3github.com/freifunkMUC/wg-access-server/proto/protob\x06proto3"
 
@@ -448,28 +705,30 @@ func file_server_proto_rawDescGZIP() []byte {
 	return file_server_proto_rawDescData
 }
 
-var file_server_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_server_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_server_proto_goTypes = []any{
 	(*InfoReq)(nil),                // 0: proto.InfoReq
 	(*InfoRes)(nil),                // 1: proto.InfoRes
 	(*Branding)(nil),               // 2: proto.Branding
-	(*wrapperspb.StringValue)(nil), // 3: google.protobuf.StringValue
-	(*durationpb.Duration)(nil),    // 4: google.protobuf.Duration
-	(*BuildInfo)(nil),              // 5: proto.BuildInfo
+	(*AmneziaClientConfig)(nil),    // 3: proto.AmneziaClientConfig
+	(*wrapperspb.StringValue)(nil), // 4: google.protobuf.StringValue
+	(*durationpb.Duration)(nil),    // 5: google.protobuf.Duration
+	(*BuildInfo)(nil),              // 6: proto.BuildInfo
 }
 var file_server_proto_depIdxs = []int32{
-	3, // 0: proto.InfoRes.host:type_name -> google.protobuf.StringValue
-	4, // 1: proto.InfoRes.inactive_device_grace_period:type_name -> google.protobuf.Duration
-	5, // 2: proto.InfoRes.build_info:type_name -> proto.BuildInfo
-	4, // 3: proto.InfoRes.api_token_max_lifetime:type_name -> google.protobuf.Duration
+	4, // 0: proto.InfoRes.host:type_name -> google.protobuf.StringValue
+	5, // 1: proto.InfoRes.inactive_device_grace_period:type_name -> google.protobuf.Duration
+	6, // 2: proto.InfoRes.build_info:type_name -> proto.BuildInfo
+	5, // 3: proto.InfoRes.api_token_max_lifetime:type_name -> google.protobuf.Duration
 	2, // 4: proto.InfoRes.branding:type_name -> proto.Branding
-	0, // 5: proto.Server.Info:input_type -> proto.InfoReq
-	1, // 6: proto.Server.Info:output_type -> proto.InfoRes
-	6, // [6:7] is the sub-list for method output_type
-	5, // [5:6] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	3, // 5: proto.InfoRes.amnezia:type_name -> proto.AmneziaClientConfig
+	0, // 6: proto.Server.Info:input_type -> proto.InfoReq
+	1, // 7: proto.Server.Info:output_type -> proto.InfoRes
+	7, // [7:8] is the sub-list for method output_type
+	6, // [6:7] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_server_proto_init() }
@@ -484,7 +743,7 @@ func file_server_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_server_proto_rawDesc), len(file_server_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
