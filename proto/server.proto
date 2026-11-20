@@ -66,14 +66,15 @@ message InfoRes {
   string user_provider = 27;
   // the configured look of the web UI, unset for the default one
   Branding branding = 28;
-  // the client half of the AmneziaWG profile. Absent when the server speaks
-  // plain WireGuard; then a configuration file has no AmneziaWG lines at all.
-  // None of it is secret - every client receives it - and the server's header
-  // protection key is deliberately not part of it.
+  // the AmneziaWG profile a client needs. Absent when the server speaks plain
+  // WireGuard; then a configuration file has no AmneziaWG lines at all. It is
+  // not per-user data: every client of this server receives the same values,
+  // the header protection key included, because a client without it cannot
+  // read a single packet from an AmneziaWG server.
   //
-  // 28 is Branding, added upstream while this fork was apart: the fields of
-  // this fork take the numbers after it, because a number is what the wire
-  // carries, and one that is taken twice is read as the other field's type.
+  // 28 is Branding, added upstream while this fork was apart: this field takes
+  // the number after it, because a number is what the wire carries, and one
+  // that is taken twice is read as the other field's type.
   AmneziaClientConfig amnezia = 29;
 }
 
@@ -86,8 +87,9 @@ message Branding {
 }
 
 // AmneziaClientConfig is what a client needs to talk to an AmneziaWG server:
-// S1-S4 and H1-H4 have to match the server's own values, the rest only shapes
-// the client's packets.
+// S1-S4, H1-H4, the header protection key, random trailers, disabled cookies
+// and content padding have to match the server's own values, the rest only
+// shapes the client's packets.
 message AmneziaClientConfig {
   uint32 jc = 1;
   uint32 jmin = 2;
@@ -111,4 +113,8 @@ message AmneziaClientConfig {
   string reject_after_time = 20;
   string keepalive_timeout = 21;
   string max_handshake_attempts = 22;
+  // base64, the same form the server's configuration and the client file use
+  string header_protection_key = 23;
+  bool random_trailers = 24;
+  bool disable_cookies = 25;
 }
