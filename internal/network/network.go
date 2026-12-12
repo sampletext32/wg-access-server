@@ -404,16 +404,18 @@ func configureIPTablesFamily(options ForwardingOptions, f family) error {
 		}
 	}
 
-	// Both chains are replaced in one iptables-restore: each table is
-	// swapped at once, and a rebuild that fails leaves the previous rules in
-	// place. Flushing the chain and adding the rules one by one left it
-	// without its rejects for a moment on every rebuild, and open for good
-	// if one of the additions failed.
+	// All the chains are replaced in one iptables-restore, across the tables
+	// they live in: each table is swapped at once, and a rebuild that fails
+	// leaves the previous rules in place. Flushing the chains and adding the
+	// rules one by one left them without their rejects for a moment on every
+	// rebuild, and open for good if one of the additions failed.
 	chains := []chainRules{
 		{"filter", clientsChain, clients},
 		{"filter", forwardChain, forward},
 		{"nat", postroutingChain, postrouting},
 	}
+	// The clamp's chain joins them only when there is a clamp; without one
+	// the chain of an earlier rebuild is taken away again, below.
 	if len(mss) > 0 {
 		chains = append(chains, chainRules{"mangle", mssChain, mss})
 	}
