@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"connectrpc.com/connect"
 	"github.com/sirupsen/logrus"
@@ -17,6 +18,22 @@ import (
 
 type DeviceService struct {
 	DeviceManager *devices.DeviceManager
+}
+
+// noSelfDeleteEmails are the shared accounts whose users may not delete
+// devices themselves: one profile serves many people, and removing it takes
+// the VPN away from all of them. An admin still deletes such a device with an
+// explicit owner, from the admin pages.
+var noSelfDeleteEmails = map[string]bool{
+	"student@itpark32.ru": true,
+}
+
+// noSelfDeleteMessage is what a user of such an account is told instead.
+const noSelfDeleteMessage = "Обратитесь к Алексею или Егору чтобы удалить неиспользуемый профиль"
+
+// mayDeleteOwnDevices says whether the user may delete their own devices.
+func mayDeleteOwnDevices(user *authsession.Identity) bool {
+	return !noSelfDeleteEmails[strings.ToLower(strings.TrimSpace(user.Email))]
 }
 
 func (d *DeviceService) AddDevice(ctx context.Context, request *connect.Request[proto.AddDeviceReq]) (*connect.Response[proto.Device], error) {
@@ -70,6 +87,8 @@ func (d *DeviceService) DeleteDevice(ctx context.Context, request *connect.Reque
 		} else {
 			return nil, errNotAdmin()
 		}
+	} else if !mayDeleteOwnDevices(user) {
+		return nil, connect.NewError(connect.CodePermissionDenied, errors.New(noSelfDeleteMessage))
 	}
 
 	if err := d.DeviceManager.DeleteDevice(deviceOwner, req.GetName()); err != nil {

@@ -98,8 +98,10 @@ export const DeviceListItem = observer(function DeviceListItem({ device, onChang
       try {
         await grpc.devices.deleteDevice({ name: device.name });
         onChange();
-      } catch {
-        window.alert('api request failed');
+      } catch (error) {
+        // what the server said: for an account that may not delete its own
+        // devices this is whom to ask instead
+        toast({ text: errorMessage(error), intent: 'error' });
       }
     }
   };
