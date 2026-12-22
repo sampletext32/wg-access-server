@@ -11,6 +11,7 @@ import { toast } from './Toast';
 import { confirm } from './Present';
 import { errorMessage } from '../Util';
 import { ExportedDevice, parseExportedAddresses } from './ImportDevices';
+import { contactLinks } from './contactLinks';
 
 export function ImportExportDelete({ onRefresh }: { onRefresh: () => void }) {
   const handleExport = async () => {
@@ -137,7 +138,14 @@ export function ImportExportDelete({ onRefresh }: { onRefresh: () => void }) {
         toast({ text: 'All devices deleted successfully', intent: 'success' });
         onRefresh();
       } catch (error) {
-        toast({ text: 'Failed to delete devices: ' + (error as Error).message, intent: 'error' });
+        // an account that may not delete its own devices is told whom to ask;
+        // that message stays long enough to follow its links
+        const links = contactLinks(errorMessage(error));
+        if (links) {
+          toast({ text: links, intent: 'error', duration: 15000 });
+        } else {
+          toast({ text: 'Failed to delete devices: ' + errorMessage(error), intent: 'error' });
+        }
       }
     }
   };

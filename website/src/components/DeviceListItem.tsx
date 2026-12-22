@@ -28,6 +28,7 @@ import { Chip, IconButton, Skeleton, Stack, Typography } from '@mui/material';
 import { clientConfig } from './AddDevice';
 import { AmneziaNativeConfig, buildDeviceDocument, vlessFromInfo } from './amneziaNative';
 import { GetConnected } from './GetConnected';
+import { contactLinks } from './contactLinks';
 
 interface Props {
   device: Device.AsObject;
@@ -43,6 +44,8 @@ function encode(bytes: Uint8Array): string {
 export const DeviceListItem = observer(function DeviceListItem({ device, onChange }: Props) {
   const [newConfig, setNewConfig] = React.useState<string>();
   const [newNative, setNewNative] = React.useState<AmneziaNativeConfig>();
+  // why the server refused to delete this device, when it did
+  const [deleteRefusal, setDeleteRefusal] = React.useState<React.ReactNode>();
 
   // rotateKey gives the device a new key pair and hands back the
   // configuration that goes with it. The device keeps its name, its address
@@ -99,9 +102,15 @@ export const DeviceListItem = observer(function DeviceListItem({ device, onChang
         await grpc.devices.deleteDevice({ name: device.name });
         onChange();
       } catch (error) {
-        // what the server said: for an account that may not delete its own
-        // devices this is whom to ask instead
-        toast({ text: errorMessage(error), intent: 'error' });
+        // what the server said. For an account that may not delete its own
+        // devices this is whom to ask instead - kept on screen until closed,
+        // as a toast is gone before its links can be followed.
+        const links = contactLinks(errorMessage(error));
+        if (links) {
+          setDeleteRefusal(links);
+        } else {
+          toast({ text: errorMessage(error), intent: 'error' });
+        }
       }
     }
   };
@@ -174,7 +183,8 @@ export const DeviceListItem = observer(function DeviceListItem({ device, onChang
         ['VLESS id', device.vlessId ? <PopoverDisplay label="Show">{device.vlessId}</PopoverDisplay> : 'None'] as Row,
       ]}
       dialog={
-        newConfig && (
+        <>
+        {newConfig && (
           <Dialog maxWidth="xl" open onClose={() => setNewConfig(undefined)}>
             <DialogTitle>The new configuration for &quot;{device.name}&quot;</DialogTitle>
             <DialogContent>
@@ -190,7 +200,21 @@ export const DeviceListItem = observer(function DeviceListItem({ device, onChang
               </Button>
             </DialogActions>
           </Dialog>
-        )
+        )}
+        {deleteRefusal && (
+          <Dialog open onClose={() => setDeleteRefusal(undefined)}>
+            <DialogTitle>You cannot delete this device</DialogTitle>
+            <DialogContent>
+              <Typography component="p">{deleteRefusal}</Typography>
+            </DialogContent>
+            <DialogActions>
+              <Button color="secondary" variant="outlined" onClick={() => setDeleteRefusal(undefined)}>
+                OK
+              </Button>
+            </DialogActions>
+          </Dialog>
+        )}
+        </>
       }
     />
   );

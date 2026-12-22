@@ -5,7 +5,10 @@ import Alert from '@mui/material/Alert';
 
 interface Props {
   intent: 'success' | 'info' | 'warning' | 'error';
-  text: string;
+  // text may carry links, for a message the user has to act on
+  text: string | React.ReactNode;
+  // how long the toast stays; the default is too short to follow a link
+  duration?: number;
 }
 
 export function toast(props: Props) {
@@ -22,7 +25,7 @@ export function toast(props: Props) {
   root.render(
     <Snackbar
       open={true}
-      autoHideDuration={3000}
+      autoHideDuration={props.duration ?? 3000}
       onClose={onClose}
       anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
     >
