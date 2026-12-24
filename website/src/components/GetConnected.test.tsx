@@ -79,7 +79,7 @@ describe('GetConnected', () => {
 
     // The WireGuard app cannot import a configuration that carries AmneziaWG
     // parameters, so the instructions must not point at it.
-    expect(screen.getByText('1. Install an AmneziaWG client')).toBeTruthy();
+    expect(screen.getByText('1. Install AmneziaVPN')).toBeTruthy();
     expect(screen.queryByText('1. Install the WireGuard app')).toBeNull();
   });
 
@@ -100,7 +100,9 @@ describe('GetConnected', () => {
     AppState.setInfo(serverInfo({ amnezia }));
     render(<GetConnected configFile="config" showMobile={false} />);
 
-    fireEvent.click(screen.getByText('Connection file'));
+    // "Configuration" is the button an AmneziaWG server shows; the name is
+    // still the protocol's when the native document could not be built.
+    fireEvent.click(screen.getByText('Configuration'));
 
     expect(download).toHaveBeenCalledWith({ filename: 'AmneziaWG.conf', content: 'config' });
   });
