@@ -363,11 +363,11 @@ export class InfoRes extends jspb.Message {
 	}
 
 	getVless(): VLESSClientConfig {
-		return jspb.Message.getWrapperField(this, VLESSClientConfig, 29);
+		return jspb.Message.getWrapperField(this, VLESSClientConfig, 30);
 	}
 
 	setVless(value?: VLESSClientConfig): void {
-		(jspb.Message as any).setWrapperField(this, 29, value);
+		(jspb.Message as any).setWrapperField(this, 30, value);
 	}
 
 	serializeBinary(): Uint8Array {
@@ -524,9 +524,9 @@ export class InfoRes extends jspb.Message {
 		if (field29 != null) {
 			writer.writeMessage(29, field29, AmneziaClientConfig.serializeBinaryToWriter);
 		}
-		const field29 = message.getVless();
-		if (field29 != null) {
-			writer.writeMessage(29, field29, VLESSClientConfig.serializeBinaryToWriter);
+		const field30 = message.getVless();
+		if (field30 != null) {
+			writer.writeMessage(30, field30, VLESSClientConfig.serializeBinaryToWriter);
 		}
 	}
 
@@ -661,6 +661,11 @@ export class InfoRes extends jspb.Message {
 				reader.readMessage(field29, AmneziaClientConfig.deserializeBinaryFromReader);
 				message.setAmnezia(field29);
 				break;
+			case 30:
+				const field30 = new VLESSClientConfig();
+				reader.readMessage(field30, VLESSClientConfig.deserializeBinaryFromReader);
+				message.setVless(field30);
+				break;
 			default:
 				reader.skipField();
 				break;
@@ -765,11 +770,6 @@ export class Branding extends jspb.Message {
 			case 3:
 				const field3 = reader.readString()
 				message.setLogoUrl(field3);
-				break;
-			case 29:
-				const field29 = new VLESSClientConfig();
-				reader.readMessage(field29, VLESSClientConfig.deserializeBinaryFromReader);
-				message.setVless(field29);
 				break;
 			default:
 				reader.skipField();
